@@ -1,5 +1,5 @@
 /**
- * Susu Kambing At-Taufiq — Single Source of Truth (SSOT) Data Produk
+ * Susu Kambing At-Taufiq - Single Source of Truth (SSOT) Data Produk
  * Seluruh varian menggunakan kemasan botol higienis 200 ml dengan harga seragam Rp 13.000.
  */
 

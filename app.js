@@ -1,5 +1,5 @@
 /**
- * Susu Kambing At-Taufiq — 3D Scroll Storytelling Engine (Three.js)
+ * Susu Kambing At-Taufiq - 3D Scroll Storytelling Engine (Three.js)
  * Renders 5 chained WebP sequences (668 unique frames) on a responsive
  * PerspectiveCamera 3D plane locked to the original studio sky-blue backdrop,
  * with 5-tap GPU sharpening, 3D floating light particles, pointer parallax,
@@ -144,7 +144,7 @@ function renderProductCatalog() {
     for (const product of PRODUCTS) {
       const opt = document.createElement('option');
       opt.value = product.id;
-      opt.textContent = `${product.name} (${product.volume} — ${formatRupiah(product.price)})`;
+      opt.textContent = `${product.name} (${product.volume}, ${formatRupiah(product.price)})`;
       variantSelect.appendChild(opt);
     }
   }
