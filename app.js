@@ -205,6 +205,80 @@ function setupInteractiveUI(onJumpToTop) {
   const deliveryTabs = Array.from(document.querySelectorAll('[data-delivery-tab]'));
   const panelCirebon = document.getElementById('panel-cirebon');
   const panelLuarKota = document.getElementById('panel-luar-kota');
+  const shareLocBtn = document.getElementById('btn-share-loc');
+  const shareLocBadge = document.getElementById('share-loc-badge');
+  const removeLocBtn = document.getElementById('btn-remove-loc');
+  const shareLocError = document.getElementById('share-loc-error');
+
+  const SHARE_LOC_DEFAULT_LABEL = '📍 Ambil Lokasi Saya (Share Loc)';
+  const SHARE_LOC_LOADING_LABEL = 'Mencari lokasi...';
+  const SHARE_LOC_DENIED_MSG = 'Izin lokasi ditolak, silakan ketik alamat manual di atas.';
+  let shareLocUrl = '';
+
+  function clearShareLoc() {
+    shareLocUrl = '';
+    if (shareLocBadge) shareLocBadge.hidden = true;
+    if (shareLocError) {
+      shareLocError.textContent = '';
+      shareLocError.hidden = true;
+    }
+  }
+
+  function showShareLocError(msg) {
+    shareLocUrl = '';
+    if (shareLocBadge) shareLocBadge.hidden = true;
+    if (shareLocError) {
+      shareLocError.textContent = msg;
+      shareLocError.hidden = false;
+    }
+  }
+
+  if (shareLocBtn) {
+    shareLocBtn.addEventListener('click', () => {
+      if (!('geolocation' in navigator)) {
+        showShareLocError(SHARE_LOC_DENIED_MSG);
+        return;
+      }
+
+      if (shareLocError) {
+        shareLocError.textContent = '';
+        shareLocError.hidden = true;
+      }
+
+      shareLocBtn.disabled = true;
+      shareLocBtn.textContent = SHARE_LOC_LOADING_LABEL;
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          shareLocUrl = `https://maps.google.com/?q=${latitude},${longitude}`;
+          shareLocBtn.disabled = false;
+          shareLocBtn.textContent = SHARE_LOC_DEFAULT_LABEL;
+          if (shareLocBadge) shareLocBadge.hidden = false;
+          if (shareLocError) {
+            shareLocError.textContent = '';
+            shareLocError.hidden = true;
+          }
+        },
+        () => {
+          shareLocBtn.disabled = false;
+          shareLocBtn.textContent = SHARE_LOC_DEFAULT_LABEL;
+          showShareLocError(SHARE_LOC_DENIED_MSG);
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 60000,
+        }
+      );
+    });
+  }
+
+  if (removeLocBtn) {
+    removeLocBtn.addEventListener('click', () => {
+      clearShareLoc();
+    });
+  }
 
   function activateDeliveryTab(tabKey) {
     deliveryTabs.forEach((tab) => {
@@ -264,7 +338,7 @@ function setupInteractiveUI(onJumpToTop) {
       const customerName = document.getElementById('order-name')?.value.trim() || 'Pelanggan';
       const note = document.getElementById('order-note')?.value.trim() || '-';
 
-      const message = [
+      const messageLines = [
         'Halo Admin Susu Kambing At-Taufiq Cirebon, saya ingin memesan:',
         '',
         `Nama Pemesan: ${customerName}`,
@@ -272,9 +346,12 @@ function setupInteractiveUI(onJumpToTop) {
         `Jumlah Botol: ${qty} botol`,
         `Total Harga: ${formatRupiah(total)}`,
         `Alamat / Catatan: ${note}`,
-        '',
-        'Terima kasih!',
-      ].join('\n');
+      ];
+      if (shareLocUrl) {
+        messageLines.push(`Lokasi GPS (Share Loc): ${shareLocUrl}`);
+      }
+      messageLines.push('', 'Terima kasih!');
+      const message = messageLines.join('\n');
 
       const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
       window.open(waUrl, '_blank', 'noopener,noreferrer');
